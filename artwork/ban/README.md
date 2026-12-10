@@ -12,10 +12,12 @@ uses the same squares.
 | Shogi, 9 × 9 | Wood | 343 × 374 | `shogi-9x9-wood.svg`, `.pdf`, `-300dpi.png` |
 | Minishogi, 5 × 5 | Transparent | 202.1 × 219.3 | `minishogi-5x5-transparent.svg`, `.pdf`, `-300dpi.png` |
 | Minishogi, 5 × 5 | Wood | 202.1 × 219.3 | `minishogi-5x5-wood.svg`, `.pdf`, `-300dpi.png` |
+| Shogi, 9 × 9 | Solid | 343 × 374 | `shogi-9x9-solid.svg`, `.pdf`, `-300dpi.png` |
+| Minishogi, 5 × 5 | Solid | 202.1 × 219.3 | `minishogi-5x5-solid.svg`, `.pdf`, `-300dpi.png` |
 
 On the transparent boards, only the lines and lettering print: everything
 else is clear. On the wood boards, a printed wood grain covers the whole
-artwork.
+artwork. The solid boards have the wood's base color, #F2DEAA, with no grain.
 
 ## Sizes
 
@@ -48,8 +50,9 @@ than a board in each direction.
   only when the shop asks for an image.
 - Transparent boards: the clear parts get no ink. Ask the shop whether a white
   underbase goes under the black; on a light surface it is not needed.
-- Wood boards: the wood runs to the edge with no bleed. If the shop trims
-  after printing and asks for bleed, tell them so before they print.
+- Wood and solid boards: the color runs to the edge with no bleed. If the
+  shop trims after printing and asks for bleed, tell them so before they
+  print.
 - Check one test print with a ruler: one square is 35.2 mm wide and 38.7 mm
   deep.
 

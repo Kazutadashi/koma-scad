@@ -9,6 +9,8 @@ board has the same squares and the same look:
   minishogi-5x5-transparent.svg   5 x 5, black on transparent
   shogi-9x9-wood.svg              9 x 9, black on a printed wood background
   minishogi-5x5-wood.svg          5 x 5, black on a printed wood background
+  shogi-9x9-solid.svg             9 x 9, black on the wood's base color, no grain
+  minishogi-5x5-solid.svg         5 x 5, black on the wood's base color, no grain
 
 With --png and --pdf it also writes a 300 dpi PNG and a PDF of each board,
 the master included, with rsvg-convert (from librsvg).
@@ -365,16 +367,26 @@ def wood(width: float, depth: float) -> list[str]:
 # --- Files ------------------------------------------------------------------------
 
 
-def document(board: Board, glyphs: dict, with_wood: bool) -> str:
-    """The SVG text of one board."""
+BACKGROUNDS = {
+    "transparent": "no background: everything that is not black is transparent",
+    "wood": "a printed wood background covers the whole artwork",
+    "solid": "a solid wood-colored background covers the whole artwork",
+}
+
+
+def document(board: Board, glyphs: dict, kind: str) -> str:
+    """The SVG text of one board.
+
+    Args:
+        board: The board.
+        glyphs: The master's lettering, from read_master().
+        kind: The background: "transparent", "wood" (with grain) or "solid"
+            (the wood's base color, no grain).
+    """
     width, depth = size_of(board)
     grid_width = board.columns * CELL_WIDTH
     grid_depth = board.rows * CELL_DEPTH
-    background = (
-        "a printed wood background covers the whole artwork"
-        if with_wood
-        else "no background: everything that is not black is transparent"
-    )
+    background = BACKGROUNDS[kind]
     description = (
         f"{number(width)} x {number(depth)} mm artwork; {board.columns} x {board.rows} grid "
         f"of {number(grid_width)} x {number(grid_depth)} mm. Squares {number(CELL_WIDTH)} mm wide "
@@ -384,15 +396,19 @@ def document(board: Board, glyphs: dict, with_wood: bool) -> str:
         f"converted to outlines. Print at 100% scale. Made by make_artwork.py from "
         f"{MASTER.name}."
     )
-    kind = "wood" if with_wood else "transparent"
     parts = [
         "<?xml version='1.0' encoding='UTF-8'?>",
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{number(width)}mm" '
         f'height="{number(depth)}mm" viewBox="0 0 {number(width)} {number(depth)}">',
         f"<title>{board.title}, {kind}</title><desc>{description}</desc>",
     ]
-    if with_wood:
+    if kind == "wood":
         parts += wood(width, depth)
+    elif kind == "solid":
+        parts.append(
+            f'<rect id="background" x="0" y="0" width="{number(width)}" '
+            f'height="{number(depth)}" fill="{hex_color(WOOD_BASE)}"/>'
+        )
     parts += grid(board)
     parts += lettering(board, glyphs)
     parts.append("</svg>")
@@ -455,10 +471,11 @@ def main() -> None:
 
     glyphs = read_master()
     outputs = [MASTER]
-    for board, with_wood in ((MINISHOGI, False), (SHOGI, True), (MINISHOGI, True)):
-        kind = "wood" if with_wood else "transparent"
+    boards = [(MINISHOGI, "transparent")]
+    boards += [(board, kind) for kind in ("wood", "solid") for board in (SHOGI, MINISHOGI)]
+    for board, kind in boards:
         target = HERE / f"{board.name}-{kind}.svg"
-        target.write_text(document(board, glyphs, with_wood), encoding="utf-8")
+        target.write_text(document(board, glyphs, kind), encoding="utf-8")
         print("wrote", target.name)
         outputs.append(target)
     if args.png or args.pdf:

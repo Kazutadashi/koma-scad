@@ -29,7 +29,7 @@ The first public release will be 3.5.
 - A Bambu Studio process profile, a print guide and a first-print walkthrough.
 - A guide to the rules of shogi, with diagrams and a PDF.
 - Printed board artwork (`artwork/ban/`): shogi and minishogi boards, black on
-  transparent or on a printed wood grain, as SVG, PDF and 300 dpi PNG, for DTF
+  transparent, on a printed wood grain or on a solid wood color, as SVG, PDF and 300 dpi PNG, for DTF
   and other flat printing. `make_artwork.py` makes every board from the 9 × 9
   master.
 - `export --bed` and `--prime-tower`: layouts fill as many plates of the bed as
