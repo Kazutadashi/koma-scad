@@ -44,7 +44,7 @@ Every set has the same 40 pieces, the same sizes, and the same layout:
 | | |
 | --- | --- |
 | Pieces | 2 kings (王 and 玉; 王将 and 玉将 on Classic), 2 rooks, 2 bishops, 4 golds, 4 silvers, 4 knights, 4 lances, 18 pawns |
-| Plate | One plate, about 242 × 228 mm. It fits a 256 × 256 mm bed. |
+| Plate | One plate for a 256 × 256 mm bed, with the back-right corner empty for the prime tower. It also fits a 220 × 220 mm bed. |
 | Orientation | Face down: the front (black lettering) lies on the plate. Don't flip the pieces. |
 | Filament 1 | Body: a wood color |
 | Filament 2 | Front lettering: black |
@@ -74,5 +74,5 @@ slice, the slicer shows the print time and the grams of each filament.
   yourself. See [install](install.md), then the [user guide](user-guide.md).
 - The board, the stands and the box are not included as ready-made files.
   See [make the whole set](whole-set.md).
-- For a bed smaller than 242 × 228 mm, export the set in two files with
-  `--per-file 20` (see the [command reference](cli.md#export)).
+- For a bed smaller than 220 × 220 mm, export the set for your bed with
+  `--per-file all --bed 180x180` (see the [command reference](cli.md#export)).

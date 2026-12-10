@@ -84,11 +84,11 @@ summary: it shows the print time and the grams of each filament.
 
 ### The set doesn't fit my bed
 
-The one-plate set is about 242 × 228 mm. For a smaller bed:
+The flat set fits one plate of a 220 × 220 mm bed. For a smaller bed:
 
-- With the free tools, export the set in files of at most 20 pieces,
-  with `python3 komascad.py export shogi-learner --per-file 20` (or another
-  number). Use as many plates as it needs.
+- With the free tools, export the set for your bed, such as
+  `python3 komascad.py export shogi-learner --per-file all --bed 180x180`.
+  The file gets as many plates as the pieces need.
 - In the slicer, you can move some pieces to a second plate by hand. Move
   whole pieces only; never split a piece into its parts.
 

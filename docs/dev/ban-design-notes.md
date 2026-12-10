@@ -126,7 +126,7 @@ board into N x N-square modules, and connector sockets sit at the middles of
 squares. Thus a center module is the same, to the vertex, on a 9 x 9 and a
 12 x 12 board; a test checks this.
 
-Border strips were not made. The traditional border is 7.5 mm wide, but a
+Border strips were not made. The standard border is 8 mm wide, but a
 connector socket needs about 18 mm of panel on each side of its seam, so a
 separate strip cannot hold one. The edge and corner modules carry the border
 instead.

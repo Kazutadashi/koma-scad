@@ -24,12 +24,12 @@ Print_Orientation = "Playing face down"; // [Playing face down,Playing face up]
 Playing_Columns = 9; // [1:1:100]
 // Squares from front to back.
 Playing_Rows = 9; // [1:1:100]
-// mm. Width of one square. 35.4 is the Japan Shogi Association board.
-Cell_Width = 35.4; // [20:0.1:100]
-// mm. Depth of one square, front to back. 38.7 is the Japan Shogi Association board.
-Cell_Depth = 38.7; // [20:0.1:120]
-// mm. Border around the grid on each edge. 7.5 with the default squares gives the traditional 1尺1寸 x 1尺2寸 board (333 x 364 mm).
-Board_Margin = 7.5; // [0:0.5:50]
+// mm. Width of one square. 35.2222 is the standard board: a 317 mm wide grid of 9 squares.
+Cell_Width = 35.2222; // [20:0.0001:100]
+// mm. Depth of one square, front to back. 38.6667 is the standard board: a 348 mm deep grid of 9 squares.
+Cell_Depth = 38.6667; // [20:0.0001:120]
+// mm. Border around the grid on each edge. 8 with the default squares gives the standard 1尺1寸 x 1尺2寸 board (333 x 364 mm).
+Board_Margin = 8; // [0:0.5:50]
 // mm. From the underside to the playing surface.
 Board_Thickness = 12; // [2:0.5:40]
 // mm. Radius of the four outer corners.

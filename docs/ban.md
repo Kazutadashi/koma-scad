@@ -6,10 +6,15 @@ glue or supports. You can print the connectors, or replace any of them with a
 screw and nut from a hardware store. The [design notes](dev/ban-design-notes.md)
 tell why the joints have their shape.
 
-The defaults follow the traditional board: squares of 35.4 × 38.7 mm, a thin
-7.5 mm border, and an overall size of 333.6 × 363.3 mm, the 1尺1寸 × 1尺2寸
-of a standard board. No common print bed holds that in one piece, so the
+The defaults follow the standard board: a 9 × 9 grid of 317 × 348 mm, so
+squares of 35.22 × 38.67 mm, an 8 mm border, and an overall size of
+333 × 364 mm, the 1尺1寸 × 1尺2寸 of a standard board. These are the
+reference sizes that the Japan Shogi Association gave; it sets no rule for
+the size of a board. No common print bed holds that in one piece, so the
 default board prints as 2 × 2 panels for a 256 mm bed.
+
+For a flat board printed on film, cloth or wood, see the
+[printed board artwork](../artwork/ban/README.md). It has the same squares.
 
 ## Make a board
 
@@ -32,19 +37,19 @@ default board prints as 2 × 2 panels for a 256 mm bed.
 
 | Preset | Squares | Panels | Size (mm) | For |
 | --- | --- | --- | --- | --- |
-| Shogi - 2 x 2 panels | 9 × 9 | 2 × 2 | 333.6 × 363.3 | A 256 mm bed, with connectors |
-| Shogi - 2 x 2 panels, T-hook | 9 × 9 | 2 × 2 | 333.6 × 363.3 | Tabs printed on the panels: the joint that has been printed and tuned |
-| Shogi - 3 x 3 panels, 180 mm bed | 9 × 9 | 3 × 3 | 333.6 × 363.3 | A 180 mm bed |
-| Shogi - 3 x 3 modules | 9 × 9 | 3 × 3 modules of 3 × 3 squares | 333.6 × 363.3 | Modules that also fit the chu shogi board |
-| Shogi - one piece, large printer | 9 × 9 | 1 | 333.6 × 363.3 | A bed of 334 × 364 mm or more |
-| Shogi - 2 x 2 panels, keys | 9 × 9 | 2 × 2 | 333.6 × 363.3 | Butterfly keys, assembled face down |
-| Shogi - raised lines | 9 × 9 | 2 × 2 | 333.6 × 363.3 | Display: lines stand above the surface |
-| Minishogi - one piece | 5 × 5 | 1 | 192 × 208.5 | A 256 mm bed |
-| Minishogi - 2 x 2 panels | 5 × 5 | 2 × 2 | 192 × 208.5 | A small bed |
-| Chu shogi - 4 x 4 modules | 12 × 12 | 4 × 4 modules of 3 × 3 squares | 439.8 × 479.4 | Modules that also fit the shogi board |
-| Taikyoku shogi - 9 x 9 panels | 36 × 36 | 9 × 9 | 1289.4 × 1408.2 | A 256 mm bed |
-| Custom - 5 x 7 squares | 5 × 7 | 1 × 2 | 201 × 294.9 | A 256 mm bed |
-| Custom - 2 x 3 squares | 2 × 3 | 1 | 90.8 × 136.1 | Any bed |
+| Shogi - 2 x 2 panels | 9 × 9 | 2 × 2 | 333 × 364 | A 256 mm bed, with connectors |
+| Shogi - 2 x 2 panels, T-hook | 9 × 9 | 2 × 2 | 333 × 364 | Tabs printed on the panels: the joint that has been printed and tuned |
+| Shogi - 3 x 3 panels, 180 mm bed | 9 × 9 | 3 × 3 | 333 × 364 | A 180 mm bed |
+| Shogi - 3 x 3 modules | 9 × 9 | 3 × 3 modules of 3 × 3 squares | 333 × 364 | Modules that also fit the chu shogi board |
+| Shogi - one piece, large printer | 9 × 9 | 1 | 333 × 364 | A bed of 333 × 364 mm or more |
+| Shogi - 2 x 2 panels, keys | 9 × 9 | 2 × 2 | 333 × 364 | Butterfly keys, assembled face down |
+| Shogi - raised lines | 9 × 9 | 2 × 2 | 333 × 364 | Display: lines stand above the surface |
+| Minishogi - one piece | 5 × 5 | 1 | 192.1 × 209.3 | A 256 mm bed |
+| Minishogi - 2 x 2 panels | 5 × 5 | 2 × 2 | 192.1 × 209.3 | A small bed |
+| Chu shogi - 4 x 4 modules | 12 × 12 | 4 × 4 modules of 3 × 3 squares | 438.7 × 480 | Modules that also fit the shogi board |
+| Taikyoku shogi - 9 x 9 panels | 36 × 36 | 9 × 9 | 1284 × 1408 | A 256 mm bed |
+| Custom - 5 x 7 squares | 5 × 7 | 1 × 2 | 200.1 × 294.7 | A 256 mm bed |
+| Custom - 2 x 3 squares | 2 × 3 | 1 | 90.4 × 136 | Any bed |
 
 All boards are 12 mm thick, except **Custom - 2 x 3 squares** (10 mm). All
 boards in panels use connectors, except the T-hook and keys presets.
@@ -476,9 +481,9 @@ underscores as spaces.
 | --- | --- | --- |
 | `Playing_Columns` | `9` | Squares from left to right. |
 | `Playing_Rows` | `9` | Squares from front to back. |
-| `Cell_Width` | `35.4` | mm. Width of one square. 35.4 is the Japan Shogi Association board. |
-| `Cell_Depth` | `38.7` | mm. Depth of one square, front to back. 38.7 is the Japan Shogi Association board. |
-| `Board_Margin` | `7.5` | mm. Border around the grid on each edge. 7.5 with the default squares gives the traditional 1尺1寸 × 1尺2寸 board (333.6 × 363.3 mm). |
+| `Cell_Width` | `35.2222` | mm. Width of one square. 35.2222 is the standard board: a 317 mm wide grid of 9 squares. |
+| `Cell_Depth` | `38.6667` | mm. Depth of one square, front to back. 38.6667 is the standard board: a 348 mm deep grid of 9 squares. |
+| `Board_Margin` | `8` | mm. Border around the grid on each edge. 8 with the default squares gives the standard 1尺1寸 × 1尺2寸 board (333 × 364 mm). |
 | `Board_Thickness` | `12` | mm. From the underside to the playing surface. |
 | `Outer_Corner_Radius` | `3` | mm. Radius of the four outer corners. |
 | `Edge_Bevel` | `0` | mm. 45 degree bevel round the outer edge of the playing surface. Printed face down, that edge is on the bed, and the bevel takes up first-layer squish (elephant's foot), so the edge stays clean. 0.3 matches the pieces. 0 = none. |

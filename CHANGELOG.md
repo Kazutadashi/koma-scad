@@ -28,6 +28,12 @@ The first public release will be 3.5.
 - A print test page and a bed consistency test.
 - A Bambu Studio process profile, a print guide and a first-print walkthrough.
 - A guide to the rules of shogi, with diagrams and a PDF.
+- Printed board artwork (`artwork/ban/`): shogi and minishogi boards, black on
+  transparent or on a printed wood grain, as SVG, PDF and 300 dpi PNG, for DTF
+  and other flat printing. `make_artwork.py` makes every board from the 9 × 9
+  master.
+- `export --bed` and `--prime-tower`: layouts fill as many plates of the bed as
+  they need, and keep the back-right corner empty for the prime tower.
 - A `komascad` command (`pip install -e .`), and `python3 -m komascad_lib`.
 
 ### Changed
@@ -36,6 +42,13 @@ The first public release will be 3.5.
   face that prints against the bed.
 - The bundled sets now export lying front face down. `--orientation` still
   overrides it.
+- Layouts are packed by the pieces' real outlines. Every other piece in a row
+  is turned, so the slanted sides nest: a 256 mm plate holds 68 pawns instead
+  of 56, and the full shogi set fits a 220 mm bed. Pieces stand 4 mm apart, and
+  6 mm from the bed edges for the skirt.
+- The board's squares are the standard 317 × 348 mm grid (35.22 × 38.67 mm
+  squares) with an 8 mm border, for a 333 × 364 mm board. They were
+  35.4 × 38.7 mm with a 7.5 mm border.
 - `export -n` shows the print orientation, and marks files that exist and will
   be skipped.
 - Clear error messages when OpenSCAD cannot be found, when Python is older than

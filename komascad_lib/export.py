@@ -16,8 +16,9 @@ from typing import NamedTuple
 
 from . import openscad, printability
 from .openscad import Part
+from .packing import PRIME_TOWER
 from .project import ROOT, SCAD, KomaError
-from .threemf import create_3mf
+from .threemf import DEFAULT_BED, create_3mf
 
 # Progress messages for the pieces of a layout are indented under the file's line.
 PIECE_INDENT = "      "
@@ -55,6 +56,10 @@ class ExportOptions:
         rows: Optional row plan for a layout that holds every piece.
         positions: Optional fixed positions for a layout that holds every
             piece. They replace the row plan.
+        bed: The width and depth of the print bed, in mm. Layouts without a
+            row plan or positions are packed onto as many plates as they need.
+        prime_tower: The (width, depth) of the back-right corner of each plate
+            kept empty for the prime tower, or None.
     """
 
     executable: str
@@ -63,6 +68,8 @@ class ExportOptions:
     plain: bool
     rows: list[int] | None
     positions: list[tuple[float, float]] | None = None
+    bed: tuple[float, float] = DEFAULT_BED
+    prime_tower: tuple[float, float] | None = PRIME_TOWER
 
 
 def unique_in_order(items: list[str]) -> list[str]:
@@ -302,6 +309,8 @@ def _write_whole(output: Path, pieces: list, title: str, options: ExportOptions)
             options.rows,
             slicer_settings=not options.plain,
             positions=options.positions,
+            bed=options.bed,
+            prime_tower=options.prime_tower,
         )
         os.replace(partial, output)
     finally:

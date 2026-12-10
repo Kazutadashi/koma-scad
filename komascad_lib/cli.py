@@ -13,7 +13,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import ban, export, openscad, presets, preview
+from . import ban, export, openscad, packing, presets, preview, threemf
 from .export import ExportOptions
 from .presets import JSON_INDENT, find_preset_file, load_preset_file, select_presets
 from .print_test_page import build_test_page
@@ -369,6 +369,8 @@ def cmd_export(args: argparse.Namespace) -> int:
         plain=args.plain,
         rows=rows,
         positions=positions,
+        bed=args.bed,
+        prime_tower=args.prime_tower,
     )
     written, skipped = export.export_files(
         plan, preset_file.presets, overrides, destination, options, report=progress
@@ -581,6 +583,35 @@ def positive_count(text: str) -> int:
     if count < 1:
         raise argparse.ArgumentTypeError("must be at least 1")
     return count
+
+
+def size_mm(text: str) -> tuple[float, float]:
+    """Reads a width and depth in mm, such as "256x256", or one number for a square.
+
+    Raises:
+        argparse.ArgumentTypeError: The text is not one or two positive numbers.
+    """
+    values = text.lower().replace("×", "x").split("x")
+    try:
+        numbers = [float(value) for value in values]
+    except ValueError:
+        raise argparse.ArgumentTypeError("expected WIDTHxDEPTH in mm, such as 256x256") from None
+    if len(numbers) == 1:
+        numbers *= 2
+    if len(numbers) != 2 or min(numbers) <= 0:
+        raise argparse.ArgumentTypeError("expected WIDTHxDEPTH in mm, such as 256x256")
+    return (numbers[0], numbers[1])
+
+
+def prime_tower_size(text: str) -> tuple[float, float] | None:
+    """Reads --prime-tower: a width and depth in mm, or "none".
+
+    Raises:
+        argparse.ArgumentTypeError: The text is neither "none" nor a size.
+    """
+    if text.lower() == "none":
+        return None
+    return size_mm(text)
 
 
 def per_file(text: str) -> float:
@@ -816,6 +847,22 @@ def _add_export_selection(parser: argparse.ArgumentParser) -> None:
         metavar="N|all",
         help="place this many pieces in each 3MF, or 'all' for one file, with as many "
         "copies of each piece as a complete set needs",
+    )
+    parser.add_argument(
+        "--bed",
+        type=size_mm,
+        default=threemf.DEFAULT_BED,
+        metavar="WxD",
+        help="print bed width and depth in mm; layouts are packed by the pieces' outlines "
+        "onto as many plates of this bed as they need (default: 256x256)",
+    )
+    parser.add_argument(
+        "--prime-tower",
+        type=prime_tower_size,
+        default=packing.PRIME_TOWER,
+        metavar="WxD|none",
+        help="keep this back-right corner of each plate empty for the slicer's prime "
+        "tower, or 'none' for single-color prints (default: 40x40)",
     )
     parser.add_argument(
         "--orientation",

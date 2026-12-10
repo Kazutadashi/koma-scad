@@ -40,8 +40,8 @@ moment to swap. If you have a one-color printer, see the
 
 ### Bed
 
-The one-plate set is about 242 × 228 mm, which fits a
-256 × 256 mm bed (Bambu Lab A1, P1 and X1). For a smaller bed, see
+The set is one plate for a 256 × 256 mm bed (Bambu Lab A1, P1 and X1).
+It also fits a 220 × 220 mm bed. For a smaller bed, see
 [it doesn't fit my bed](../faq.md#the-set-doesnt-fit-my-bed).
 
 ### Filament
@@ -176,7 +176,7 @@ gives it room, so no lip sticks out around the face.
 | **Supports** | Off | The pieces lie flat. Nothing hangs in the air. |
 | **Brim** | None needed | Each piece lies on its whole face, which holds well. If the slicer adds a small brim by itself, that's fine: peel it off after. |
 | **Skirt** | 6 loops (the profile sets it) | The lines around the pieces prime the nozzle, so the flow is steady before it draws the letters. Peel it off after. |
-| **Prime tower** | On (the default for multi-color prints) | It cleans the nozzle at each filament change. Some filament is always wasted on multi-color prints; the slicer shows how much. |
+| **Prime tower** | On (the default for multi-color prints). Drag it into the empty corner at the back right of the plate. | It cleans the nozzle at each filament change. Some filament is always wasted on multi-color prints; the slicer shows how much. |
 
 ## 8. Layer height
 

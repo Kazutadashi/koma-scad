@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import NamedTuple
 from xml.sax.saxutils import quoteattr
 
+from . import packing
 from .openscad import Part
 from .project import VERSION
 
@@ -71,6 +72,10 @@ SUMMARY_INDENT = 2
 
 # A 4 x 4 transform that moves nothing, for model_settings.config.
 IDENTITY_MATRIX = "1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"
+
+# The bed of the printers the bundled sets are planned for: Bambu Lab A1, P1
+# and X1, and many others.
+DEFAULT_BED = (256.0, 256.0)
 
 # Bambu Studio and the OrcaSlicer family put plates in a grid, each a fifth of
 # a bed apart, and put each object on the plate that its footprint is on
@@ -162,50 +167,48 @@ def piece_bounds(parts: Sequence[Part]) -> Bounds:
 # --- Bed layout -------------------------------------------------------------------
 
 
-def grid_positions(
-    bounds: list[Bounds], rows: list[int] | None = None
-) -> list[tuple[float, float]]:
-    """Places pieces on the bed, centered at the origin.
+def footprint_points(parts: Sequence[Part]) -> list[tuple[float, float]]:
+    """The (x, y) of every vertex of a piece, for its outline on the bed."""
+    return [(x, y) for part in parts for x, y, _z in part.vertices]
 
-    Without rows, every piece gets the same cell, in a near-square grid, so no
-    two pieces overlap. With rows, each row is only as deep and as wide as its
-    own pieces. Rows fill from left to right, from the back of the bed. A single
-    piece stays where it is.
+
+def pack_on_plates(
+    pieces: list[PlacedPiece],
+    bed: tuple[float, float],
+    prime_tower: tuple[float, float] | None,
+) -> tuple[list[tuple[float, float]], list[int], list[int]]:
+    """Packs pieces by their outlines over as many plates as they need.
+
+    See packing.pack().
 
     Args:
-        bounds: The footprint of each piece, from piece_bounds().
-        rows: Optional. The number of pieces in each row, from the back of the bed.
+        pieces: (preset name, parts) of each piece, in the order to place them.
+        bed: The width and depth of the print bed, in mm.
+        prime_tower: The (width, depth) of the back-right corner kept empty for
+            the prime tower, or None.
 
     Returns:
-        The (x, y) shift of each piece.
+        Where the middle of each footprint goes, (x, y) in mm, on its plate in
+        the grid of plate_origin(); the plate of each piece, from 0; and the
+        turn of each piece, 0 or 180 degrees.
     """
-    if len(bounds) == 1:
-        return [(0.0, 0.0)]
-    if rows:
-        return _row_positions(bounds, rows)
+    # Copies of a preset share one outline: compute it once.
+    outlines: dict[str, list[tuple[float, float]]] = {}
+    for preset, parts in pieces:
+        if preset not in outlines:
+            outlines[preset] = packing.convex_hull(footprint_points(parts))
+    placements = packing.pack(
+        [outlines[preset] for preset, _ in pieces], bed, prime_tower=prime_tower
+    )
 
-    widest = max(max_x - min_x for min_x, max_x, _, _ in bounds)
-    deepest = max(max_y - min_y for _, _, min_y, max_y in bounds)
-    cell_width = widest + BED_MARGIN
-    cell_depth = deepest + BED_MARGIN
-
-    columns = math.ceil(math.sqrt(len(bounds)))
-    row_count = math.ceil(len(bounds) / columns)
-
+    plate_count = max(placement.plate for placement in placements) + 1
     positions = []
-    for index, (min_x, max_x, min_y, max_y) in enumerate(bounds):
-        column = index % columns
-        row = index // columns
-
-        # The center of this cell, with the whole grid centered on the origin.
-        cell_x = (column - (columns - 1) / 2) * cell_width
-        cell_y = ((row_count - 1) / 2 - row) * cell_depth
-
-        # Move the piece so that its own center lands on the cell center.
-        piece_x = (min_x + max_x) / 2
-        piece_y = (min_y + max_y) / 2
-        positions.append((cell_x - piece_x, cell_y - piece_y))
-    return positions
+    for placement in placements:
+        origin_x, origin_y = plate_origin(placement.plate, plate_count, bed)
+        positions.append((origin_x + placement.x, origin_y + placement.y))
+    plates = [placement.plate for placement in placements]
+    turns = [placement.turn for placement in placements]
+    return positions, plates, turns
 
 
 def plate_columns(count: int) -> int:
@@ -238,27 +241,40 @@ def plate_origin(index: int, count: int, bed: tuple[float, float]) -> tuple[floa
 
 
 def fixed_positions(
-    bounds: list[Bounds], positions: list[tuple[float, float]]
+    bounds: list[Bounds],
+    positions: list[tuple[float, float]],
+    turns: list[int] | None = None,
 ) -> list[tuple[float, float]]:
     """Moves each piece so that the middle of its footprint lands on a given spot.
 
     Args:
         bounds: The footprint of each piece, from piece_bounds().
         positions: Where the middle of each footprint goes, (x, y) in mm.
+        turns: Optional. The turn of each piece about the vertical, 0 or 180
+            degrees. A turned piece is turned first, then moved.
 
     Returns:
-        The (x, y) shift of each piece.
+        The (x, y) shift of each piece, applied after its turn.
     """
+    if turns is None:
+        turns = [0] * len(bounds)
     shifts = []
-    for (min_x, max_x, min_y, max_y), (x, y) in zip(bounds, positions, strict=True):
+    for (min_x, max_x, min_y, max_y), (x, y), turn in zip(bounds, positions, turns, strict=True):
         piece_x = (min_x + max_x) / 2
         piece_y = (min_y + max_y) / 2
-        shifts.append((x - piece_x, y - piece_y))
+        if turn == 180:
+            # Turning maps the middle of the footprint to (-piece_x, -piece_y).
+            shifts.append((x + piece_x, y + piece_y))
+        else:
+            shifts.append((x - piece_x, y - piece_y))
     return shifts
 
 
-def _row_positions(bounds: list[Bounds], rows: list[int]) -> list[tuple[float, float]]:
-    """Places pieces in planned rows. See grid_positions().
+def row_positions(bounds: list[Bounds], rows: list[int]) -> list[tuple[float, float]]:
+    """Places pieces in planned rows, centered at the origin.
+
+    Each row is only as deep and as wide as its own pieces. Rows fill from left
+    to right, from the back of the bed.
 
     Args:
         bounds: The footprint of each piece.
@@ -481,12 +497,14 @@ class _ModelXML:
             node(components, "component", objectid=mesh_id)
         return object_id
 
-    def place(self, object_id: int, shift: tuple[float, float] | None) -> None:
+    def place(self, object_id: int, shift: tuple[float, float] | None, turn: int = 0) -> None:
         """Puts an object on the bed.
 
         Args:
             object_id: The object to place.
             shift: The (x, y) move, or None to leave the object where it is.
+            turn: 0, or 180 to turn the object half a turn about the vertical
+                axis before the move.
         """
         if shift is None:
             node(self.build, "item", objectid=object_id)
@@ -494,8 +512,9 @@ class _ModelXML:
 
         x = format(shift[0], COORDINATE_FORMAT)
         y = format(shift[1], COORDINATE_FORMAT)
-        # A 3MF transform is a 3 x 3 matrix (here, no rotation) and then the move.
-        node(self.build, "item", objectid=object_id, transform=f"1 0 0 0 1 0 0 0 1 {x} {y} 0")
+        # A 3MF transform is a 3 x 3 matrix (the turn) and then the move.
+        matrix = "-1 0 0 0 -1 0 0 0 1" if turn == 180 else "1 0 0 0 1 0 0 0 1"
+        node(self.build, "item", objectid=object_id, transform=f"{matrix} {x} {y} 0")
 
     def to_bytes(self) -> bytes:
         return ET.tostring(self.root, encoding="utf-8", xml_declaration=True)
@@ -512,6 +531,8 @@ def create_3mf(
     slicer_settings: bool = True,
     positions: list[tuple[float, float]] | None = None,
     plates: list[int] | None = None,
+    bed: tuple[float, float] = DEFAULT_BED,
+    prime_tower: tuple[float, float] | None = packing.PRIME_TOWER,
 ) -> list[dict]:
     """Writes one or more pieces as a multipart color 3MF.
 
@@ -521,7 +542,7 @@ def create_3mf(
             place more copies: the copies share one stored mesh, but each is its
             own named object.
         title: The model title.
-        rows: Optional. A row plan for grid_positions().
+        rows: Optional. A row plan for row_positions().
         slicer_settings: Also write the filament slot of each part (see
             filament_settings()). Turn it off for a tool that cannot read them,
             such as Bambu Studio 2.8's command line.
@@ -531,26 +552,39 @@ def create_3mf(
         plates: Optional, with positions. The plate of each piece, from 0, for
             a file of several plates. Each position is then on its plate in the
             grid of plate_origin().
+        bed: The width and depth of the print bed, in mm. Without positions or
+            rows, several pieces are packed by their outlines onto as many
+            plates of this bed as they need (see packing.pack()).
+        prime_tower: The (width, depth) of the back-right corner of each plate
+            kept empty for the prime tower, or None. Used only when packing.
 
     Returns:
-        One record for each placed piece: its preset, object id, x and y
-        shift, and parts.
+        One record for each placed piece: its preset, object id, plate, turn,
+        x and y shift, and parts.
     """
     model = _ModelXML(title)
     model.add_materials(pieces)
     slots = _filament_slots(model.color_groups)
 
     footprints = [piece_bounds(parts) for _, parts in pieces]
+    single_piece = len(pieces) == 1 and not positions
+    turns = [0] * len(pieces)
     if positions:
         shifts = fixed_positions(footprints, positions)
+    elif rows:
+        shifts = row_positions(footprints, rows)
+    elif single_piece:
+        shifts = [(0.0, 0.0)]
     else:
-        shifts = grid_positions(footprints, rows)
-    single_piece = len(pieces) == 1 and not positions
+        positions, plates, turns = pack_on_plates(pieces, bed, prime_tower)
+        shifts = fixed_positions(footprints, positions, turns)
 
     mesh_ids: dict[str, list[int]] = {}
     placed = []
     build_items = []
-    for (preset, parts), shift in zip(pieces, shifts, strict=True):
+    for (preset, parts), shift, turn, plate in zip(
+        pieces, shifts, turns, plates or [0] * len(pieces), strict=True
+    ):
         # A copy uses the meshes stored for the first copy of its preset.
         if preset not in mesh_ids:
             mesh_ids[preset] = [model.add_mesh(part) for part in parts]
@@ -561,10 +595,10 @@ def create_3mf(
         if single_piece:
             model.place(object_id, None)
         else:
-            model.place(object_id, shift)
+            model.place(object_id, shift, turn)
 
         build_items.append(_build_item(object_id, preset, mesh_ids[preset], parts))
-        placed.append(_placement_record(object_id, preset, shift, parts))
+        placed.append(_placement_record(object_id, preset, shift, parts, plate, turn))
 
     settings = None
     if slicer_settings:
@@ -612,18 +646,26 @@ def _build_item(
 
 
 def _placement_record(
-    object_id: int, preset: str, shift: tuple[float, float], parts: Sequence[Part]
+    object_id: int,
+    preset: str,
+    shift: tuple[float, float],
+    parts: Sequence[Part],
+    plate: int = 0,
+    turn: int = 0,
 ) -> dict:
     """Describes one placed piece for Metadata/KomaSCAD.json and the caller.
 
     Args:
         object_id: The object id of the placed piece.
         preset: The preset name.
-        shift: How far the piece was moved on the bed, (x, y) in mm.
+        shift: How far the piece was moved on the bed, (x, y) in mm, after its turn.
         parts: The parts of the piece.
+        plate: The plate of the piece, from 0.
+        turn: The turn of the piece about the vertical, 0 or 180 degrees.
 
     Returns:
-        The preset, object id, x and y shift, and each part's role, material and color.
+        The preset, object id, plate, turn, x and y shift, and each part's
+        role, material and color.
     """
     part_records = []
     for part in parts:
@@ -636,7 +678,15 @@ def _placement_record(
         )
 
     x, y = shift
-    return {"preset": preset, "object_id": object_id, "x": x, "y": y, "parts": part_records}
+    return {
+        "preset": preset,
+        "object_id": object_id,
+        "plate": plate + 1,
+        "turn": turn,
+        "x": x,
+        "y": y,
+        "parts": part_records,
+    }
 
 
 def _summary(placed: list[dict], slots: dict[MaterialKey, int]) -> dict:

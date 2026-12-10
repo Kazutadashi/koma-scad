@@ -13,6 +13,7 @@ common questions are answered in the [FAQ](faq.md).
 | Design a piece | [Install](install.md), [getting started](getting-started.md), then the [design guide](design-guide.md) |
 | Add move diagrams to a piece | [Movement diagrams](move-diagrams.md) |
 | Make the board, stands and box | [Make the whole set](whole-set.md), then the [board](ban.md), [komadai](komadai.md) and [komabako](komabako.md) guides |
+| Print a flat board on film, cloth or wood | [Printed board artwork](../artwork/ban/README.md) |
 | Add a maker's mark | [Maker's mark](makers-mark.md), and the piece [signature](design-guide.md#add-a-signature) |
 | Improve print quality | [Print guide](print/print-guide.md), then the [print test page](print/print-test-page.md) |
 | Sell or share prints | [LICENSES.md](../LICENSES.md) |

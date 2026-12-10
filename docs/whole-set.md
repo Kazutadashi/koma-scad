@@ -10,7 +10,7 @@ each one needs, and where its detailed guide is.
 | Part | What it is | Ready-made download? | You need | Colors | Guide |
 | --- | --- | --- | --- | --- | --- |
 | Koma (駒), the pieces | 40 pieces | [Yes](ready-sets.md) | A slicer; or OpenSCAD + Python + fonts to make your own | 3 | [ready sets](ready-sets.md), [user guide](user-guide.md) |
-| Ban (盤), the board | 9 × 9 squares, 333.6 × 363.3 mm, in 4 panels for a 256 mm bed | Not yet | OpenSCAD + Python + fonts | 2: body and black lines | [board guide](ban.md) |
+| Ban (盤), the board | 9 × 9 squares, 333 × 364 mm, in 4 panels for a 256 mm bed | Not yet | OpenSCAD + Python + fonts | 2: body and black lines | [board guide](ban.md) |
 | Komadai (駒台), the stands | Two stands for captured pieces, one per player | Not yet | OpenSCAD | 1 | [komadai guide](komadai.md) |
 | Komabako (駒箱), the box | A box and lid that hold the 40 pieces | Not yet | OpenSCAD | 1 | [komabako guide](komabako.md) |
 

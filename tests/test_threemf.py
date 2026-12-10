@@ -87,17 +87,25 @@ class ThreeMFTests(unittest.TestCase):
         files, _ = self.write([("Pawn", PARTS)], slicer_settings=False)
         self.assertNotIn("Metadata/model_settings.config", files)
 
-    def test_grid_centres_pieces_without_overlap(self):
-        """Pieces fill a near-square grid, each in its own cell around the origin."""
-        self.assertEqual(threemf.grid_positions([(5.0, 15.0, 0.0, 20.0)]), [(0.0, 0.0)])
-        positions = threemf.grid_positions([(0.0, 10.0, 0.0, 20.0)] * 4)
-        # 10 x 20 mm pieces plus the 6 mm margin make 16 x 26 mm cells.
-        self.assertEqual(positions, [(-13.0, 3.0), (3.0, 3.0), (-13.0, -23.0), (3.0, -23.0)])
+    def test_layout_is_packed_on_plates_with_turned_pieces(self):
+        """Without a row plan, pieces are packed by outline; every other one is turned."""
+        files, placed = self.write([("Pawn", PARTS)] * 4)
+        model = files["3D/3dmodel.model"].decode("utf-8")
+        self.assertIn('transform="-1 0 0 0 -1 0 0 0 1 ', model)
+        self.assertEqual([entry["turn"] for entry in placed], [0, 180, 0, 180])
+        self.assertEqual({entry["plate"] for entry in placed}, {1})
+        self.assertIn("plater_id", files["Metadata/model_settings.config"].decode("utf-8"))
+
+    def test_fixed_positions_turn_before_moving(self):
+        """A turned footprint still lands with its middle on the spot."""
+        shifts = threemf.fixed_positions([(0.0, 10.0, 0.0, 20.0)], [(100.0, 50.0)], [180])
+        # Turned, the footprint spans x -10..0 and y -20..0; its middle is (-5, -10).
+        self.assertEqual(shifts, [(105.0, 60.0)])
 
     def test_row_plan_packs_mixed_sizes_row_by_row(self):
         """Planned rows are centered, as deep as their own pieces, and do not overlap."""
         big, small = (0.0, 40.0, 0.0, 40.0), (0.0, 10.0, 0.0, 10.0)
-        (big_x, big_y), (left_x, left_y), (right_x, right_y) = threemf.grid_positions(
+        (big_x, big_y), (left_x, left_y), (right_x, right_y) = threemf.row_positions(
             [big, small, small], rows=[1, 2]
         )
         # Lower-left corners: the big piece is centered behind two small ones.

@@ -115,6 +115,8 @@ options to change this:
 | Lettering that the check stops | `--no-print-check` |
 | Files without filament slots | `--plain` |
 | Another name on layout files | `--name "My Shogi"` |
+| Layouts for another bed size | `--bed 220x220` |
+| No empty corner for the prime tower | `--prime-tower none` |
 
 Before it renders, `export` runs the same test as `check`. It stops if a piece
 fails.
@@ -126,9 +128,26 @@ Without `--per-file`, the tool exports each different piece one time.
 
 With `--per-file`, the tool renders each piece one time and places it as many
 times as the set needs. `--per-file all` puts the full set in one file. A
-number puts at most that many pieces in each file. A full shogi set is about
-242 × 95 mm upright, and 242 × 228 mm flat. If that is too large for your
-bed, use a smaller number.
+number puts at most that many pieces in each file.
+
+### How a layout is packed
+
+The tool packs the pieces of a layout by their real outlines, not by boxes
+around them:
+
+- In each row, every other piece is turned half a turn, point to the front.
+  The slanted sides of neighbors then run side by side, and each row moves
+  back into the gaps of the row behind it.
+- Pieces stand 4 mm apart at their closest point.
+- A 6 mm margin stays empty along each bed edge, for the skirt.
+- A 40 × 40 mm corner at the back right stays empty for the prime tower.
+  In the slicer, drag the prime tower into it. For a print with one filament,
+  add `--prime-tower none`. Another size: `--prime-tower 35x50`.
+- When the pieces do not fit on one plate of the bed, the file gets more
+  plates. Set the bed with `--bed` (default `256x256`).
+
+A full flat shogi set fits one plate of a 220 × 220 mm bed, and two plates
+of a 180 × 180 mm bed. A 256 × 256 mm plate holds 68 flat pawns.
 
 The counts come from `pieceCounts` in the preset file. A preset that is not
 in `pieceCounts` counts once.
@@ -136,8 +155,8 @@ in `pieceCounts` counts once.
 A preset file can also have `layoutRows`: the number of pieces in each row,
 from the back of the bed. Each row is then only as deep as its own pieces.
 The numbers must add up to all the pieces in the file. The tool uses
-`layoutRows` only when one file holds all the pieces. The print test page
-uses it:
+`layoutRows` only when one file holds all the pieces, and a row plan
+replaces the packing above. The print test page uses it:
 
 ```json
 "layoutRows": [5, 5, 10, 11]
