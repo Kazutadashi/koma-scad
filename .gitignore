@@ -28,3 +28,5 @@ htmlcov/
 *~
 .DS_Store
 Thumbs.db
+# Private brand material, kept out of the repo
+/Osakazuki Shogi Brand Guidelines.html

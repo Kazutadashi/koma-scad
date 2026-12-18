@@ -6,12 +6,16 @@ the whole set, so a name or brand looks the same on every part.
 
 ## The parts of a mark
 
-A mark has up to three parts, stacked and centered:
+A mark has up to four parts, stacked and centered:
 
 1. **The emblem** (**Mark Emblem**): a koma outline with a character cut into
    it (**Mark Emblem Character**, in **Mark Emblem Font**).
 2. **The main line** (**Mark Line 1**): a name or brand.
 3. **The second line** (**Mark Line 2**): a smaller line under it.
+4. **The third line** (**Mark Line 3**, komabako only): a line under the
+   second, in its size, font and spacing. Use it when a name and its
+   Japanese do not fit on two lines at a printable size, for example
+   `KOMASCAD`, `SHOGI` and `将棋` on three lines.
 
 Leave a part empty, or turn the emblem off, to leave it out.
 
